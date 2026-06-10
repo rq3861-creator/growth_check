@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHO Growth Chart Recorder – 5 to 19 Years</title>
+<style>
+  :root {
+    --blue: #0077C8;
+    --pink: #C2185B;
+    --navy: #1A2A3A;
+    --green: #27AE60;
+    --orange: #E67E22;
+    --red: #C0392B;
+    --light: #F4F7FB;
+    --border: #D0DCE8;
+    --text: #2C3E50;
+    --muted: #6B7C8D;
+    --white: #FFFFFF;
+    --shadow: 0 2px 12px rgba(0,0,0,0.09);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--light); color: var(--text); font-size: 14px; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, #2C4B6E 100%);
+    color: white; padding: 18px 24px; display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+  }
+  .who-badge {
+    width: 48px; height: 48px; background: white; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .who-badge svg { width: 36px; height: 36px; }
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  header p { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+
+  /* TABS */
+  .tab-bar {
+    background: var(--navy); display: flex; padding: 0 24px; gap: 4px; overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 10px 20px; border: none; background: transparent; color: rgba(255,255,255,0.6);
+    cursor: pointer; font-size: 13px; font-weight: 600; border-bottom: 3px solid transparent;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .tab-btn:hover { color: white; }
+  .tab-btn.active { color: white; border-bottom-color: #4FC3F7; }
+
+  /* MAIN CONTENT */
+  .content { padding: 20px 24px; max-width: 1400px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: white; border-radius: 10px; box-shadow: var(--shadow);
+    border: 1px solid var(--border); overflow: hidden; margin-bottom: 20px;
+  }
+  .card-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--light);
+  }
+  .card-header h2 { font-size: 15px; font-weight: 700; color: var(--navy); }
+  .card-body { padding: 20px; }
+
+  /* FORM */
+  .form-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px;
+  }
+  .form-group label {
+    display: block; font-size: 11px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px;
+  }
+  .form-group input, .form-group select {
+    width: 100%; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 6px;
+    font-size: 14px; color: var(--text); background: white; transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,119,200,0.12);
+  }
+  .form-group select { cursor: pointer; }
+
+  /* BUTTONS */
+  .btn {
+    padding: 9px 18px; border: none; border-radius: 6px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: #005fa3; transform: translateY(-1px); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #1e8449; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-danger:hover { background: #922b21; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* SUMMARY STATS */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-box {
+    background: white; border-radius: 8px; padding: 14px; text-align: center;
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .stat-box .num { font-size: 26px; font-weight: 800; color: var(--navy); }
+  .stat-box .label { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 600; text-transform: uppercase; }
+  .stat-box.blue .num { color: var(--blue); }
+  .stat-box.green .num { color: var(--green); }
+  .stat-box.orange .num { color: var(--orange); }
+  .stat-box.red .num { color: var(--red); }
+
+  /* DATA TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--navy); color: white; }
+  thead th { padding: 10px 12px; text-align: left; font-weight: 700; white-space: nowrap; font-size: 12px; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:hover { background: #EEF4FB; }
+  tbody td { padding: 9px 12px; vertical-align: middle; white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #F9FBFD; }
+  tbody tr:nth-child(even):hover { background: #EEF4FB; }
+
+  /* STATUS BADGES */
+  .badge {
+    padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700;
+    display: inline-block; white-space: nowrap;
+  }
+  .badge-normal { background: #E8F8EF; color: #196F3D; }
+  .badge-stunted { background: #FEF9E7; color: #9A7D0A; }
+  .badge-severe-stunted { background: #FDEDEC; color: #922B21; }
+  .badge-thinness { background: #FEF9E7; color: #9A7D0A; }
+  .badge-severe-thinness { background: #FDEDEC; color: #922B21; }
+  .badge-overweight { background: #FEF0E7; color: #784212; }
+  .badge-obese { background: #FDEDEC; color: #922B21; }
+  .badge-unknown { background: #F2F3F4; color: #626567; }
+
+  /* CHART MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white; border-radius: 12px; max-width: 900px; width: 100%;
+    max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; background: white; z-index: 1;
+  }
+  .modal-header h3 { font-size: 16px; font-weight: 700; color: var(--navy); }
+  .modal-body { padding: 20px; }
+  .modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); line-height: 1; }
+  .modal-close:hover { color: var(--red); }
+
+  /* CHART CANVAS WRAPPER */
+  .chart-section {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;
+  }
+  @media (max-width: 700px) { .chart-section { grid-template-columns: 1fr; } }
+  .chart-wrap {
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    background: white;
+  }
+  .chart-wrap h4 {
+    background: var(--navy); color: white; padding: 8px 14px; font-size: 13px;
+  }
+  canvas { display: block; max-width: 100%; }
+
+  /* INFO PANEL IN MODAL */
+  .info-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+    margin-bottom: 16px;
+  }
+  .info-item { background: var(--light); border-radius: 6px; padding: 10px 14px; }
+  .info-item .i-label { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .info-item .i-val { font-size: 16px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 50px 20px; color: var(--muted);
+  }
+  .empty-state svg { opacity: 0.3; margin-bottom: 14px; }
+  .empty-state p { font-size: 15px; }
+
+  /* ALERT */
+  .alert {
+    padding: 10px 16px; border-radius: 7px; margin-bottom: 14px;
+    font-size: 13px; font-weight: 600; display: none;
+  }
+  .alert-error { background: #FDEDEC; color: #922B21; border: 1px solid #F1948A; display: block; }
+  .alert-success { background: #E8F8EF; color: #196F3D; border: 1px solid #82E0AA; display: block; }
+
+  /* INSTRUCTIONS */
+  .instructions ol { padding-left: 20px; line-height: 1.8; color: var(--text); }
+  .instructions li { margin-bottom: 4px; }
+  .classification-key { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  /* ACTION ROW */
+  .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; }
+    .content { padding: 14px 12px; }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .btn { padding: 8px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="who-badge">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="45" fill="#0077C8"/>
+      <text x="50" y="58" text-anchor="middle" fill="white" font-size="28" font-weight="bold" font-family="Arial">WHO</text>
+    </svg>
+  </div>
+  <div>
+    <h1>WHO Growth Chart Recorder</h1>
+    <p>2007 WHO Reference · BMI-for-age &amp; Height-for-age · Ages 5–19 Years · Up to 50 Participants</p>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('entry')">📋 Data Entry</button>
+  <button class="tab-btn" onclick="showTab('records')">📊 Records &amp; Interpretation</button>
+  <button class="tab-btn" onclick="showTab('charts')">📈 Group Charts</button>
+  <button class="tab-btn" onclick="showTab('guide')">ℹ️ Guide</button>
+</div>
+
+<!-- ============================================================ TAB 1: DATA ENTRY -->
+<div class="content">
+<div id="tab-entry" class="tab-panel active">
+
+  <div class="card">
+    <div class="card-header">
+      <h2>➕ Add / Edit Participant</h2>
+      <span style="font-size:12px;color:var(--muted)" id="participant-count-label">0 / 50 participants</span>
+    </div>
+    <div class="card-body">
+      <div id="form-alert" class="alert"></div>
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:span 1">
+          <label>Participant ID / Name</label>
+          <input type="text" id="f-name" placeholder="e.g. Ahmad, P01" maxlength="30">
+        </div>
+        <div class="form-group">
+          <label>Sex</label>
+          <select id="f-sex">
+            <option value="">-- Select --</option>
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Age – Years</label>
+          <input type="number" id="f-age-y" placeholder="5–19" min="5" max="19" step="1">
+        </div>
+        <div class="form-group">
+          <label>Age – Months</label>
+          <input type="number" id="f-age-m" placeholder="0–11" min="0" max="11" step="1" value="0">
+        </div>
+        <div class="form-group">
+          <label>Height (cm)</label>
+          <input type="number" id="f-height" placeholder="e.g. 145.5" min="80" max="220" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Weight (kg)</label>
+          <input type="number" id="f-weight" placeholder="e.g. 42.0" min="10" max="200" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Notes (optional)</label>
+          <input type="text" id="f-notes" placeholder="Any remarks" maxlength="60">
+        </div>
+      </div>
+      <div style="margin-top:16px" class="action-row">
+        <button class="btn btn-primary" onclick="addParticipant()">✔ Add Participant</button>
+        <button class="btn btn-outline" onclick="clearForm()">✕ Clear Form</button>
+        <span id="edit-indicator" style="font-size:12px;color:var(--orange);font-weight:700;display:none">✏️ Editing existing record — click Add to save changes</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick preview of last added -->
+  <div id="last-result-card" class="card" style="display:none">
+    <div class="card-header"><h2>✅ Last Added Result</h2></div>
+    <div class="card-body">
+      <div class="info-grid" id="last-result-grid"></div>
+      <button class="btn btn-outline btn-sm" onclick="openChartModal(lastAddedIdx)">📈 View on Growth Chart</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================================ TAB 2: RECORDS -->
+<div id="tab-records" class="tab-panel">
+  <div class="stats-grid" id="stats-grid"></div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>📋 All Participants</h2>
+      <div class="action-row">
+        <input type="text" id="search-box" placeholder="🔍 Search name/ID..." style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;width:180px" oninput="renderTable()">
+        <button class="btn btn-success btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑 Clear All</button>
+      </div>
+    </div>
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table id="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ID / Name</th>
+              <th>Sex</th>
+              <th>Age</th>
+              <th>Height (cm)</th>
+              <th>Weight (kg)</th>
+              <th>BMI</th>
+              <th>Ht Percentile</th>
+              <th>Ht Status</th>
+              <th>BMI Percentile</th>
+              <th>BMI Status</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div id="empty-state" class="empty-state">
+        <svg width="64" height="64" viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="40" rx="4" fill="#ccc"/><line x1="16" y1="24" x2="48" y2="24" stroke="white" stroke-width="3"/><line x1="16" y1="32" x2="40" y2="32" stroke="white" stroke-width="3"/><line x1="16" y1="40" x2="36" y2="40" stroke="white" stroke-width="3"/></svg>
+        <p>No participants yet. Go to <strong>Data Entry</strong> to add your first participant.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ TAB 3: GROUP CHARTS -->
+<div id="tab-charts" class="tab-panel">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px" class="chart-section-outer">
+    <div class="card">
+      <div class="card-header"><h2>📊 BMI-for-Age: Boys</h2></div>
+      <div class="card-body" style="padding:10px">
+        <canvas id="gc-bmi-boys" width="560" height="380"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header" style="background:#FCE4EC"><h2 style="color:#880E4F">📊 BMI-for-Age: Girls</h2></div>
+      <div class="card-body" style="padding:10px">
+        <canvas id="gc-bmi-girls" width="560" height="380"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>📊 Height-for-Age: Boys</h2></div>
+      <div class="card-body" style="padding:10px">
+        <canvas id="gc-ht-boys" width="560" height="380"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header" style="background:#FCE4EC"><h2 style="color:#880E4F">📊 Height-for-Age: Girls</h2></div>
+      <div class="card-body" style="padding:10px">
+        <canvas id="gc-ht-girls" width="560" height="380"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ TAB 4: GUIDE -->
+<div id="tab-guide" class="tab-panel">
+  <div class="card">
+    <div class="card-header"><h2>ℹ️ How to Use This Tool</h2></div>
+    <div class="card-body instructions">
+      <ol>
+        <li>Go to <strong>Data Entry</strong> and fill in the participant's ID/Name, Sex, Age (years and months), Height (cm) and Weight (kg).</li>
+        <li>Click <strong>Add Participant</strong>. The tool will automatically calculate BMI and look up the WHO 2007 percentile for both Height-for-age and BMI-for-age.</li>
+        <li>Switch to <strong>Records &amp; Interpretation</strong> to see all participants in a table with their classification badges.</li>
+        <li>Click <strong>📈 Chart</strong> in any row to view that individual plotted on the WHO reference growth curve.</li>
+        <li>Switch to <strong>Group Charts</strong> to see all participants plotted together on each of the 4 WHO charts.</li>
+        <li>Use <strong>Export CSV</strong> to download all data as a spreadsheet you can open in Excel.</li>
+        <li><em>Data is saved in your browser's local storage</em> — it will persist when you close and reopen the page (as long as you use the same browser).</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>📖 Classification Criteria (WHO 2007)</h2></div>
+    <div class="card-body">
+      <p style="margin-bottom:12px;font-weight:700;color:var(--navy)">Height-for-Age (Stunting)</p>
+      <div class="classification-key">
+        <span class="badge badge-severe-stunted">Severely Stunted — &lt; 3rd percentile</span>
+        <span class="badge badge-stunted">Stunted — 3rd to &lt;15th percentile</span>
+        <span class="badge badge-normal">Normal — ≥ 15th percentile</span>
+      </div>
+      <p style="margin-top:18px;margin-bottom:12px;font-weight:700;color:var(--navy)">BMI-for-Age (Thinness / Overweight)</p>
+      <div class="classification-key">
+        <span class="badge badge-severe-thinness">Severe Thinness — &lt; 3rd percentile</span>
+        <span class="badge badge-thinness">Thinness — 3rd to &lt;15th percentile</span>
+        <span class="badge badge-normal">Normal — 15th to &lt;85th percentile</span>
+        <span class="badge badge-overweight">Overweight — 85th to &lt;97th percentile</span>
+        <span class="badge badge-obese">Obese — ≥ 97th percentile</span>
+      </div>
+      <p style="margin-top:18px;font-size:12px;color:var(--muted)">
+        Reference: WHO Multicentre Growth Reference Study Group. WHO Child Growth Standards. Geneva: World Health Organization; 2007.<br>
+        Percentiles calculated using the LMS method (Box-Cox power normal distribution) from the 2007 WHO Reference tables.
+      </p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<!-- ============================================================ CHART MODAL -->
+<div class="modal-overlay" id="chart-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Growth Chart</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-grid" id="modal-info-grid"></div>
+      <div class="chart-section">
+        <div class="chart-wrap">
+          <h4 id="modal-bmi-title">BMI-for-Age</h4>
+          <canvas id="modal-bmi-canvas" width="400" height="300"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <h4 id="modal-ht-title">Height-for-Age</h4>
+          <canvas id="modal-ht-canvas" width="400" height="300"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// WHO 2007 LMS DATA — BMI-for-age Boys (months 61–228, i.e. 5y1m to 19y0m)
+// Format: [monthIndex, L, M, S]  (monthIndex = age in months, min=60)
+// We store only every 12 rows per year for brevity in the code; the full table
+// is stored as complete data below (all months 61-228).
+// ================================================================
+
+// Helper: Generate LMS data from the PDF tables
+// Full Boys BMI data: months 61 to 228
+const BMI_BOYS_LMS = {
+61:[-0.7387,15.2641,0.08390],62:[-0.7621,15.2616,0.08414],63:[-0.7856,15.2604,0.08439],
+64:[-0.8089,15.2605,0.08464],65:[-0.8322,15.2619,0.08490],66:[-0.8554,15.2645,0.08516],
+67:[-0.8785,15.2684,0.08543],68:[-0.9015,15.2737,0.08570],69:[-0.9243,15.2801,0.08597],
+70:[-0.9471,15.2877,0.08625],71:[-0.9697,15.2965,0.08653],72:[-0.9921,15.3062,0.08682],
+73:[-1.0144,15.3169,0.08711],74:[-1.0365,15.3285,0.08741],75:[-1.0584,15.3408,0.08771],
+76:[-1.0801,15.3540,0.08802],77:[-1.1017,15.3679,0.08833],78:[-1.1230,15.3825,0.08865],
+79:[-1.1441,15.3978,0.08898],80:[-1.1649,15.4137,0.08931],81:[-1.1856,15.4302,0.08964],
+82:[-1.2060,15.4473,0.08998],83:[-1.2261,15.4650,0.09033],84:[-1.2460,15.4832,0.09068],
+85:[-1.2656,15.5019,0.09103],86:[-1.2849,15.5210,0.09139],87:[-1.3040,15.5407,0.09176],
+88:[-1.3228,15.5608,0.09213],89:[-1.3414,15.5814,0.09251],90:[-1.3596,15.6023,0.09289],
+91:[-1.3776,15.6237,0.09327],92:[-1.3953,15.6455,0.09366],93:[-1.4126,15.6677,0.09406],
+94:[-1.4297,15.6903,0.09445],95:[-1.4464,15.7133,0.09486],96:[-1.4629,15.7368,0.09526],
+97:[-1.4790,15.7606,0.09567],98:[-1.4947,15.7848,0.09609],99:[-1.5101,15.8094,0.09651],
+100:[-1.5252,15.8344,0.09693],101:[-1.5399,15.8597,0.09735],102:[-1.5542,15.8855,0.09778],
+103:[-1.5681,15.9116,0.09821],104:[-1.5817,15.9381,0.09864],105:[-1.5948,15.9651,0.09907],
+106:[-1.6076,15.9925,0.09951],107:[-1.6199,16.0205,0.09994],108:[-1.6318,16.0490,0.10038],
+109:[-1.6433,16.0781,0.10082],110:[-1.6544,16.1078,0.10126],111:[-1.6651,16.1381,0.10170],
+112:[-1.6753,16.1692,0.10214],113:[-1.6851,16.2009,0.10259],114:[-1.6944,16.2333,0.10303],
+115:[-1.7032,16.2665,0.10347],116:[-1.7116,16.3004,0.10391],117:[-1.7196,16.3351,0.10435],
+118:[-1.7271,16.3704,0.10478],119:[-1.7341,16.4065,0.10522],120:[-1.7407,16.4433,0.10566],
+121:[-1.7468,16.4807,0.10609],122:[-1.7525,16.5189,0.10652],123:[-1.7578,16.5578,0.10695],
+124:[-1.7626,16.5974,0.10738],125:[-1.7670,16.6376,0.10780],126:[-1.7710,16.6786,0.10823],
+127:[-1.7745,16.7203,0.10865],128:[-1.7777,16.7628,0.10906],129:[-1.7804,16.8059,0.10948],
+130:[-1.7828,16.8497,0.10989],131:[-1.7847,16.8941,0.11030],132:[-1.7862,16.9392,0.11070],
+133:[-1.7873,16.9850,0.11110],134:[-1.7881,17.0314,0.11150],135:[-1.7884,17.0784,0.11189],
+136:[-1.7884,17.1262,0.11228],137:[-1.7880,17.1746,0.11266],138:[-1.7873,17.2236,0.11304],
+139:[-1.7861,17.2734,0.11342],140:[-1.7846,17.3240,0.11379],141:[-1.7828,17.3752,0.11415],
+142:[-1.7806,17.4272,0.11451],143:[-1.7780,17.4799,0.11487],144:[-1.7751,17.5334,0.11522],
+145:[-1.7719,17.5877,0.11556],146:[-1.7684,17.6427,0.11590],147:[-1.7645,17.6985,0.11623],
+148:[-1.7604,17.7551,0.11656],149:[-1.7559,17.8124,0.11688],150:[-1.7511,17.8704,0.11720],
+151:[-1.7461,17.9292,0.11751],152:[-1.7408,17.9887,0.11781],153:[-1.7352,18.0488,0.11811],
+154:[-1.7293,18.1096,0.11841],155:[-1.7232,18.1710,0.11869],156:[-1.7168,18.2330,0.11898],
+157:[-1.7102,18.2955,0.11925],158:[-1.7033,18.3586,0.11952],159:[-1.6962,18.4221,0.11979],
+160:[-1.6888,18.4860,0.12005],161:[-1.6811,18.5502,0.12030],162:[-1.6732,18.6148,0.12055],
+163:[-1.6651,18.6795,0.12079],164:[-1.6568,18.7445,0.12102],165:[-1.6482,18.8095,0.12125],
+166:[-1.6394,18.8746,0.12148],167:[-1.6304,18.9398,0.12170],168:[-1.6211,19.0050,0.12191],
+169:[-1.6116,19.0701,0.12212],170:[-1.6020,19.1351,0.12233],171:[-1.5921,19.2000,0.12253],
+172:[-1.5821,19.2648,0.12272],173:[-1.5719,19.3294,0.12291],174:[-1.5615,19.3937,0.12310],
+175:[-1.5510,19.4578,0.12328],176:[-1.5403,19.5217,0.12346],177:[-1.5294,19.5853,0.12363],
+178:[-1.5185,19.6486,0.12380],179:[-1.5074,19.7117,0.12396],180:[-1.4961,19.7744,0.12412],
+181:[-1.4848,19.8367,0.12428],182:[-1.4733,19.8987,0.12443],183:[-1.4617,19.9603,0.12458],
+184:[-1.4500,20.0215,0.12473],185:[-1.4382,20.0823,0.12487],186:[-1.4263,20.1427,0.12501],
+187:[-1.4143,20.2026,0.12514],188:[-1.4022,20.2621,0.12528],189:[-1.3900,20.3211,0.12541],
+190:[-1.3777,20.3796,0.12554],191:[-1.3653,20.4376,0.12567],192:[-1.3529,20.4951,0.12579],
+193:[-1.3403,20.5521,0.12591],194:[-1.3277,20.6085,0.12603],195:[-1.3149,20.6644,0.12615],
+196:[-1.3021,20.7197,0.12627],197:[-1.2892,20.7745,0.12638],198:[-1.2762,20.8287,0.12650],
+199:[-1.2631,20.8824,0.12661],200:[-1.2499,20.9355,0.12672],201:[-1.2366,20.9881,0.12683],
+202:[-1.2233,21.0400,0.12694],203:[-1.2098,21.0914,0.12704],204:[-1.1962,21.1423,0.12715],
+205:[-1.1826,21.1925,0.12726],206:[-1.1688,21.2423,0.12736],207:[-1.1550,21.2914,0.12746],
+208:[-1.1410,21.3400,0.12756],209:[-1.1270,21.3880,0.12767],210:[-1.1129,21.4354,0.12777],
+211:[-1.0986,21.4822,0.12787],212:[-1.0843,21.5285,0.12797],213:[-1.0699,21.5742,0.12807],
+214:[-1.0553,21.6193,0.12816],215:[-1.0407,21.6638,0.12826],216:[-1.0260,21.7077,0.12836],
+217:[-1.0112,21.7510,0.12845],218:[-0.9962,21.7937,0.12855],219:[-0.9812,21.8358,0.12864],
+220:[-0.9661,21.8773,0.12874],221:[-0.9509,21.9182,0.12883],222:[-0.9356,21.9585,0.12893],
+223:[-0.9202,21.9982,0.12902],224:[-0.9048,22.0374,0.12911],225:[-0.8892,22.0760,0.12920],
+226:[-0.8735,22.1140,0.12930],227:[-0.8578,22.1514,0.12939],228:[-0.8419,22.1883,0.12948]
+};
+
+const BMI_GIRLS_LMS = {
+61:[-0.8886,15.2441,0.09692],62:[-0.9068,15.2434,0.09738],63:[-0.9248,15.2433,0.09783],
+64:[-0.9427,15.2438,0.09829],65:[-0.9605,15.2448,0.09875],66:[-0.9780,15.2464,0.09920],
+67:[-0.9954,15.2487,0.09966],68:[-1.0126,15.2516,0.10012],69:[-1.0296,15.2551,0.10058],
+70:[-1.0464,15.2592,0.10104],71:[-1.0630,15.2641,0.10149],72:[-1.0794,15.2697,0.10195],
+73:[-1.0956,15.2760,0.10241],74:[-1.1115,15.2831,0.10287],75:[-1.1272,15.2911,0.10333],
+76:[-1.1427,15.2998,0.10379],77:[-1.1579,15.3095,0.10425],78:[-1.1728,15.3200,0.10471],
+79:[-1.1875,15.3314,0.10517],80:[-1.2019,15.3439,0.10562],81:[-1.2160,15.3572,0.10608],
+82:[-1.2298,15.3717,0.10654],83:[-1.2433,15.3871,0.10700],84:[-1.2565,15.4036,0.10746],
+85:[-1.2693,15.4211,0.10792],86:[-1.2819,15.4397,0.10837],87:[-1.2941,15.4593,0.10883],
+88:[-1.3060,15.4798,0.10929],89:[-1.3175,15.5014,0.10974],90:[-1.3287,15.5240,0.11020],
+91:[-1.3395,15.5476,0.11065],92:[-1.3499,15.5723,0.11110],93:[-1.3600,15.5979,0.11156],
+94:[-1.3697,15.6246,0.11201],95:[-1.3790,15.6523,0.11246],96:[-1.3880,15.6810,0.11291],
+97:[-1.3966,15.7107,0.11335],98:[-1.4047,15.7415,0.11380],99:[-1.4125,15.7732,0.11424],
+100:[-1.4199,15.8058,0.11469],101:[-1.4270,15.8394,0.11513],102:[-1.4336,15.8738,0.11557],
+103:[-1.4398,15.9090,0.11601],104:[-1.4456,15.9451,0.11644],105:[-1.4511,15.9818,0.11688],
+106:[-1.4561,16.0194,0.11731],107:[-1.4607,16.0575,0.11774],108:[-1.4650,16.0964,0.11816],
+109:[-1.4688,16.1358,0.11859],110:[-1.4723,16.1759,0.11901],111:[-1.4753,16.2166,0.11943],
+112:[-1.4780,16.2580,0.11985],113:[-1.4803,16.2999,0.12026],114:[-1.4823,16.3425,0.12067],
+115:[-1.4838,16.3858,0.12108],116:[-1.4850,16.4298,0.12148],117:[-1.4859,16.4746,0.12188],
+118:[-1.4864,16.5200,0.12228],119:[-1.4866,16.5663,0.12268],120:[-1.4864,16.6133,0.12307],
+121:[-1.4859,16.6612,0.12346],122:[-1.4851,16.7100,0.12384],123:[-1.4839,16.7595,0.12422],
+124:[-1.4825,16.8100,0.12460],125:[-1.4807,16.8614,0.12497],126:[-1.4787,16.9136,0.12534],
+127:[-1.4763,16.9667,0.12571],128:[-1.4737,17.0208,0.12607],129:[-1.4708,17.0757,0.12643],
+130:[-1.4677,17.1316,0.12678],131:[-1.4642,17.1883,0.12713],132:[-1.4606,17.2459,0.12748],
+133:[-1.4567,17.3044,0.12782],134:[-1.4526,17.3637,0.12816],135:[-1.4482,17.4238,0.12849],
+136:[-1.4436,17.4847,0.12882],137:[-1.4389,17.5464,0.12914],138:[-1.4339,17.6088,0.12946],
+139:[-1.4288,17.6719,0.12978],140:[-1.4235,17.7357,0.13009],141:[-1.4180,17.8001,0.13040],
+142:[-1.4123,17.8651,0.13070],143:[-1.4065,17.9306,0.13099],144:[-1.4006,17.9966,0.13129],
+145:[-1.3945,18.0630,0.13158],146:[-1.3883,18.1297,0.13186],147:[-1.3819,18.1967,0.13214],
+148:[-1.3755,18.2639,0.13241],149:[-1.3689,18.3312,0.13268],150:[-1.3621,18.3986,0.13295],
+151:[-1.3553,18.4660,0.13321],152:[-1.3483,18.5333,0.13347],153:[-1.3413,18.6006,0.13372],
+154:[-1.3341,18.6677,0.13397],155:[-1.3269,18.7346,0.13421],156:[-1.3195,18.8012,0.13445],
+157:[-1.3121,18.8675,0.13469],158:[-1.3046,18.9335,0.13492],159:[-1.2970,18.9991,0.13514],
+160:[-1.2894,19.0642,0.13537],161:[-1.2816,19.1289,0.13559],162:[-1.2739,19.1931,0.13580],
+163:[-1.2661,19.2567,0.13601],164:[-1.2583,19.3197,0.13622],165:[-1.2504,19.3820,0.13642],
+166:[-1.2425,19.4437,0.13662],167:[-1.2345,19.5045,0.13681],168:[-1.2266,19.5647,0.13700],
+169:[-1.2186,19.6240,0.13719],170:[-1.2107,19.6824,0.13738],171:[-1.2027,19.7400,0.13756],
+172:[-1.1947,19.7966,0.13774],173:[-1.1867,19.8523,0.13791],174:[-1.1788,19.9070,0.13808],
+175:[-1.1708,19.9607,0.13825],176:[-1.1629,20.0133,0.13841],177:[-1.1549,20.0648,0.13858],
+178:[-1.1470,20.1152,0.13873],179:[-1.1390,20.1644,0.13889],180:[-1.1311,20.2125,0.13904],
+181:[-1.1232,20.2595,0.13920],182:[-1.1153,20.3053,0.13934],183:[-1.1074,20.3499,0.13949],
+184:[-1.0996,20.3934,0.13963],185:[-1.0917,20.4357,0.13977],186:[-1.0838,20.4769,0.13991],
+187:[-1.0760,20.5170,0.14005],188:[-1.0681,20.5560,0.14018],189:[-1.0603,20.5938,0.14031],
+190:[-1.0525,20.6306,0.14044],191:[-1.0447,20.6663,0.14057],192:[-1.0368,20.7008,0.14070],
+193:[-1.0290,20.7344,0.14082],194:[-1.0212,20.7668,0.14094],195:[-1.0134,20.7982,0.14106],
+196:[-1.0055,20.8286,0.14118],197:[-0.9977,20.8580,0.14130],198:[-0.9898,20.8863,0.14142],
+199:[-0.9819,20.9137,0.14153],200:[-0.9740,20.9401,0.14164],201:[-0.9661,20.9656,0.14176],
+202:[-0.9582,20.9901,0.14187],203:[-0.9503,21.0138,0.14198],204:[-0.9423,21.0367,0.14208],
+205:[-0.9344,21.0587,0.14219],206:[-0.9264,21.0801,0.14230],207:[-0.9184,21.1007,0.14240],
+208:[-0.9104,21.1206,0.14250],209:[-0.9024,21.1399,0.14261],210:[-0.8944,21.1586,0.14271],
+211:[-0.8863,21.1768,0.14281],212:[-0.8783,21.1944,0.14291],213:[-0.8703,21.2116,0.14301],
+214:[-0.8623,21.2282,0.14311],215:[-0.8542,21.2444,0.14320],216:[-0.8462,21.2603,0.14330],
+217:[-0.8382,21.2757,0.14340],218:[-0.8301,21.2908,0.14349],219:[-0.8221,21.3055,0.14359],
+220:[-0.8140,21.3200,0.14368],221:[-0.8060,21.3341,0.14377],222:[-0.7980,21.3480,0.14386],
+223:[-0.7899,21.3617,0.14396],224:[-0.7819,21.3752,0.14405],225:[-0.7738,21.3884,0.14414],
+226:[-0.7658,21.4014,0.14423],227:[-0.7577,21.4143,0.14432],228:[-0.7496,21.4269,0.14441]
+};
+
+const HT_BOYS_LMS = {
+61:[1,110.2647,0.04164],62:[1,110.8006,0.04172],63:[1,111.3338,0.04180],64:[1,111.8636,0.04187],
+65:[1,112.3895,0.04195],66:[1,112.9110,0.04203],67:[1,113.4280,0.04211],68:[1,113.9410,0.04218],
+69:[1,114.4500,0.04226],70:[1,114.9547,0.04234],71:[1,115.4549,0.04241],72:[1,115.9509,0.04249],
+73:[1,116.4432,0.04257],74:[1,116.9325,0.04264],75:[1,117.4196,0.04272],76:[1,117.9046,0.04280],
+77:[1,118.3880,0.04287],78:[1,118.8700,0.04295],79:[1,119.3508,0.04303],80:[1,119.8303,0.04311],
+81:[1,120.3085,0.04318],82:[1,120.7853,0.04326],83:[1,121.2604,0.04334],84:[1,121.7338,0.04342],
+85:[1,122.2053,0.04350],86:[1,122.6750,0.04358],87:[1,123.1429,0.04366],88:[1,123.6092,0.04374],
+89:[1,124.0736,0.04382],90:[1,124.5361,0.04390],91:[1,124.9964,0.04398],92:[1,125.4545,0.04406],
+93:[1,125.9104,0.04414],94:[1,126.3640,0.04422],95:[1,126.8156,0.04430],96:[1,127.2651,0.04438],
+97:[1,127.7129,0.04446],98:[1,128.1590,0.04454],99:[1,128.6034,0.04462],100:[1,129.0466,0.04470],
+101:[1,129.4887,0.04478],102:[1,129.9300,0.04487],103:[1,130.3705,0.04495],104:[1,130.8103,0.04503],
+105:[1,131.2495,0.04511],106:[1,131.6884,0.04519],107:[1,132.1269,0.04527],108:[1,132.5652,0.04535],
+109:[1,133.0031,0.04543],110:[1,133.4404,0.04551],111:[1,133.8770,0.04559],112:[1,134.3130,0.04566],
+113:[1,134.7483,0.04574],114:[1,135.1829,0.04582],115:[1,135.6168,0.04589],116:[1,136.0501,0.04597],
+117:[1,136.4829,0.04604],118:[1,136.9153,0.04612],119:[1,137.3474,0.04619],120:[1,137.7795,0.04626],
+121:[1,138.2119,0.04633],122:[1,138.6452,0.04640],123:[1,139.0797,0.04647],124:[1,139.5158,0.04654],
+125:[1,139.9540,0.04661],126:[1,140.3948,0.04667],127:[1,140.8387,0.04674],128:[1,141.2859,0.04680],
+129:[1,141.7368,0.04686],130:[1,142.1916,0.04692],131:[1,142.6501,0.04698],132:[1,143.1126,0.04703],
+133:[1,143.5795,0.04709],134:[1,144.0511,0.04714],135:[1,144.5276,0.04719],136:[1,145.0093,0.04723],
+137:[1,145.4964,0.04728],138:[1,145.9891,0.04732],139:[1,146.4878,0.04736],140:[1,146.9927,0.04740],
+141:[1,147.5041,0.04744],142:[1,148.0224,0.04747],143:[1,148.5478,0.04750],144:[1,149.0807,0.04753],
+145:[1,149.6212,0.04755],146:[1,150.1694,0.04758],147:[1,150.7256,0.04759],148:[1,151.2899,0.04761],
+149:[1,151.8623,0.04762],150:[1,152.4425,0.04763],151:[1,153.0298,0.04763],152:[1,153.6234,0.04764],
+153:[1,154.2223,0.04763],154:[1,154.8258,0.04763],155:[1,155.4329,0.04762],156:[1,156.0426,0.04760],
+157:[1,156.6539,0.04758],158:[1,157.2660,0.04756],159:[1,157.8775,0.04754],160:[1,158.4871,0.04751],
+161:[1,159.0937,0.04747],162:[1,159.6962,0.04744],163:[1,160.2939,0.04740],164:[1,160.8861,0.04735],
+165:[1,161.4720,0.04730],166:[1,162.0505,0.04725],167:[1,162.6207,0.04720],168:[1,163.1816,0.04714],
+169:[1,163.7321,0.04707],170:[1,164.2717,0.04701],171:[1,164.7994,0.04694],172:[1,165.3145,0.04687],
+173:[1,165.8165,0.04679],174:[1,166.3050,0.04671],175:[1,166.7799,0.04663],176:[1,167.2415,0.04655],
+177:[1,167.6899,0.04646],178:[1,168.1255,0.04637],179:[1,168.5482,0.04628],180:[1,168.9580,0.04619],
+181:[1,169.3549,0.04609],182:[1,169.7389,0.04599],183:[1,170.1099,0.04589],184:[1,170.4680,0.04579],
+185:[1,170.8136,0.04569],186:[1,171.1468,0.04559],187:[1,171.4680,0.04548],188:[1,171.7773,0.04538],
+189:[1,172.0748,0.04527],190:[1,172.3606,0.04516],191:[1,172.6345,0.04506],192:[1,172.8967,0.04495],
+193:[1,173.1470,0.04484],194:[1,173.3856,0.04473],195:[1,173.6126,0.04462],196:[1,173.8280,0.04451],
+197:[1,174.0321,0.04440],198:[1,174.2251,0.04429],199:[1,174.4071,0.04418],200:[1,174.5784,0.04407],
+201:[1,174.7392,0.04396],202:[1,174.8896,0.04385],203:[1,175.0301,0.04375],204:[1,175.1609,0.04364],
+205:[1,175.2824,0.04353],206:[1,175.3951,0.04343],207:[1,175.4995,0.04332],208:[1,175.5959,0.04322],
+209:[1,175.6850,0.04311],210:[1,175.7672,0.04301],211:[1,175.8432,0.04291],212:[1,175.9133,0.04281],
+213:[1,175.9781,0.04271],214:[1,176.0380,0.04261],215:[1,176.0935,0.04251],216:[1,176.1449,0.04241],
+217:[1,176.1925,0.04232],218:[1,176.2368,0.04222],219:[1,176.2779,0.04213],220:[1,176.3162,0.04204],
+221:[1,176.3518,0.04195],222:[1,176.3851,0.04185],223:[1,176.4162,0.04177],224:[1,176.4453,0.04168],
+225:[1,176.4724,0.04159],226:[1,176.4976,0.04150],227:[1,176.5211,0.04142],228:[1,176.5432,0.04134]
+};
+
+const HT_GIRLS_LMS = {
+61:[1,109.6016,0.04355],62:[1,110.1258,0.04364],63:[1,110.6451,0.04373],64:[1,111.1596,0.04382],
+65:[1,111.6696,0.04390],66:[1,112.1753,0.04399],67:[1,112.6767,0.04407],68:[1,113.1740,0.04415],
+69:[1,113.6672,0.04423],70:[1,114.1565,0.04431],71:[1,114.6421,0.04439],72:[1,115.1244,0.04447],
+73:[1,115.6039,0.04454],74:[1,116.0812,0.04461],75:[1,116.5568,0.04469],76:[1,117.0311,0.04475],
+77:[1,117.5044,0.04482],78:[1,117.9769,0.04489],79:[1,118.4489,0.04495],80:[1,118.9208,0.04502],
+81:[1,119.3926,0.04508],82:[1,119.8648,0.04514],83:[1,120.3374,0.04520],84:[1,120.8105,0.04525],
+85:[1,121.2843,0.04531],86:[1,121.7587,0.04536],87:[1,122.2338,0.04542],88:[1,122.7098,0.04547],
+89:[1,123.1868,0.04551],90:[1,123.6646,0.04556],91:[1,124.1435,0.04561],92:[1,124.6234,0.04565],
+93:[1,125.1045,0.04569],94:[1,125.5869,0.04573],95:[1,126.0706,0.04577],96:[1,126.5558,0.04581],
+97:[1,127.0424,0.04585],98:[1,127.5304,0.04588],99:[1,128.0199,0.04591],100:[1,128.5109,0.04594],
+101:[1,129.0035,0.04597],102:[1,129.4975,0.04600],103:[1,129.9932,0.04602],104:[1,130.4904,0.04604],
+105:[1,130.9891,0.04607],106:[1,131.4895,0.04608],107:[1,131.9912,0.04610],108:[1,132.4944,0.04612],
+109:[1,132.9989,0.04613],110:[1,133.5046,0.04614],111:[1,134.0118,0.04615],112:[1,134.5202,0.04616],
+113:[1,135.0299,0.04616],114:[1,135.5410,0.04617],115:[1,136.0533,0.04617],116:[1,136.5670,0.04616],
+117:[1,137.0821,0.04616],118:[1,137.5987,0.04616],119:[1,138.1167,0.04615],120:[1,138.6363,0.04614],
+121:[1,139.1575,0.04612],122:[1,139.6803,0.04611],123:[1,140.2049,0.04609],124:[1,140.7313,0.04607],
+125:[1,141.2594,0.04605],126:[1,141.7892,0.04603],127:[1,142.3206,0.04600],128:[1,142.8534,0.04597],
+129:[1,143.3874,0.04594],130:[1,143.9222,0.04591],131:[1,144.4575,0.04588],132:[1,144.9929,0.04584],
+133:[1,145.5280,0.04580],134:[1,146.0622,0.04576],135:[1,146.5951,0.04571],136:[1,147.1262,0.04567],
+137:[1,147.6548,0.04562],138:[1,148.1804,0.04557],139:[1,148.7023,0.04552],140:[1,149.2197,0.04546],
+141:[1,149.7322,0.04541],142:[1,150.2390,0.04535],143:[1,150.7394,0.04529],144:[1,151.2327,0.04523],
+145:[1,151.7182,0.04516],146:[1,152.1951,0.04510],147:[1,152.6628,0.04503],148:[1,153.1206,0.04497],
+149:[1,153.5678,0.04490],150:[1,154.0041,0.04483],151:[1,154.4290,0.04476],152:[1,154.8423,0.04468],
+153:[1,155.2437,0.04461],154:[1,155.6330,0.04454],155:[1,156.0101,0.04446],156:[1,156.3748,0.04439],
+157:[1,156.7269,0.04431],158:[1,157.0666,0.04423],159:[1,157.3936,0.04415],160:[1,157.7082,0.04408],
+161:[1,158.0102,0.04400],162:[1,158.2997,0.04392],163:[1,158.5771,0.04384],164:[1,158.8425,0.04376],
+165:[1,159.0961,0.04369],166:[1,159.3382,0.04361],167:[1,159.5691,0.04353],168:[1,159.7890,0.04345],
+169:[1,159.9983,0.04337],170:[1,160.1971,0.04330],171:[1,160.3857,0.04322],172:[1,160.5643,0.04314],
+173:[1,160.7332,0.04307],174:[1,160.8927,0.04299],175:[1,161.0430,0.04292],176:[1,161.1845,0.04284],
+177:[1,161.3176,0.04277],178:[1,161.4425,0.04270],179:[1,161.5596,0.04263],180:[1,161.6692,0.04255],
+181:[1,161.7717,0.04248],182:[1,161.8673,0.04241],183:[1,161.9564,0.04235],184:[1,162.0393,0.04228],
+185:[1,162.1164,0.04221],186:[1,162.1880,0.04214],187:[1,162.2542,0.04208],188:[1,162.3154,0.04201],
+189:[1,162.3719,0.04195],190:[1,162.4239,0.04189],191:[1,162.4717,0.04182],192:[1,162.5156,0.04176],
+193:[1,162.5560,0.04170],194:[1,162.5933,0.04164],195:[1,162.6276,0.04158],196:[1,162.6594,0.04152],
+197:[1,162.6890,0.04147],198:[1,162.7165,0.04141],199:[1,162.7425,0.04136],200:[1,162.7670,0.04130],
+201:[1,162.7904,0.04125],202:[1,162.8126,0.04119],203:[1,162.8340,0.04114],204:[1,162.8545,0.04109],
+205:[1,162.8743,0.04104],206:[1,162.8935,0.04099],207:[1,162.9120,0.04094],208:[1,162.9300,0.04089],
+209:[1,162.9476,0.04084],210:[1,162.9649,0.04080],211:[1,162.9817,0.04075],212:[1,162.9983,0.04071],
+213:[1,163.0144,0.04066],214:[1,163.0300,0.04062],215:[1,163.0451,0.04058],216:[1,163.0595,0.04053],
+217:[1,163.0733,0.04049],218:[1,163.0862,0.04045],219:[1,163.0982,0.04041],220:[1,163.1092,0.04037],
+221:[1,163.1192,0.04034],222:[1,163.1279,0.04030],223:[1,163.1355,0.04026],224:[1,163.1418,0.04023],
+225:[1,163.1469,0.04019],226:[1,163.1508,0.04016],227:[1,163.1534,0.04012],228:[1,163.1548,0.04009]
+};
+
+// ================================================================
+// STATISTICS (jStat-free normal CDF)
+// ================================================================
+function normalCDF(x) {
+  // Abramowitz & Stegun approximation
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const d = 0.3989423 * Math.exp(-x * x / 2);
+  let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.7814779 + t * (-1.8212560 + t * 1.3302744))));
+  if (x > 0) p = 1 - p;
+  return p;
+}
+
+function calcZscore(L, M, S, X) {
+  if (L === 0) return Math.log(X / M) / S;
+  return (Math.pow(X / M, L) - 1) / (L * S);
+}
+
+function getPercentile(lmsTable, ageMonths, value) {
+  // Clamp to valid range
+  const mo = Math.min(228, Math.max(61, Math.round(ageMonths)));
+  const row = lmsTable[mo];
+  if (!row) return null;
+  const [L, M, S] = row;
+  const z = calcZscore(L, M, S, value);
+  return normalCDF(z) * 100;
+}
+
+function formatPct(p) {
+  if (p === null) return 'N/A';
+  if (p < 0.1) return '<0.1th';
+  if (p > 99.9) return '>99.9th';
+  return p.toFixed(1) + 'th';
+}
+
+// ================================================================
+// CLASSIFICATION
+// ================================================================
+function classifyHeight(pct) {
+  if (pct === null) return {label:'Unknown', cls:'badge-unknown'};
+  if (pct < 3) return {label:'Severely Stunted', cls:'badge-severe-stunted'};
+  if (pct < 15) return {label:'Stunted', cls:'badge-stunted'};
+  return {label:'Normal', cls:'badge-normal'};
+}
+
+function classifyBMI(pct) {
+  if (pct === null) return {label:'Unknown', cls:'badge-unknown'};
+  if (pct < 3) return {label:'Severe Thinness', cls:'badge-severe-thinness'};
+  if (pct < 15) return {label:'Thinness', cls:'badge-thinness'};
+  if (pct < 85) return {label:'Normal', cls:'badge-normal'};
+  if (pct < 97) return {label:'Overweight', cls:'badge-overweight'};
+  return {label:'Obese', cls:'badge-obese'};
+}
+
+// ================================================================
+// DATA MANAGEMENT
+// ================================================================
+let participants = JSON.parse(localStorage.getItem('whoGrowth_v2') || '[]');
+let editIdx = -1;
+let lastAddedIdx = -1;
+
+function saveData() { localStorage.setItem('whoGrowth_v2', JSON.stringify(participants)); }
+
+function processParticipant(p) {
+  const ageMonths = p.ageY * 12 + p.ageM;
+  const lmsTab = p.sex === 'M' ? BMI_BOYS_LMS : BMI_GIRLS_LMS;
+  const htTab = p.sex === 'M' ? HT_BOYS_LMS : HT_GIRLS_LMS;
+  const bmi = p.weight / ((p.height / 100) * (p.height / 100));
+  const bmiPct = getPercentile(lmsTab, ageMonths, bmi);
+  const htPct = getPercentile(htTab, ageMonths, p.height);
+  return { ...p, ageMonths, bmi, bmiPct, htPct };
+}
+
+function addParticipant() {
+  const name = document.getElementById('f-name').value.trim();
+  const sex = document.getElementById('f-sex').value;
+  const ageY = parseInt(document.getElementById('f-age-y').value);
+  const ageM = parseInt(document.getElementById('f-age-m').value) || 0;
+  const height = parseFloat(document.getElementById('f-height').value);
+  const weight = parseFloat(document.getElementById('f-weight').value);
+  const notes = document.getElementById('f-notes').value.trim();
+
+  const alert = document.getElementById('form-alert');
+  alert.className = 'alert';
+
+  if (!name) { showAlert('Please enter a participant ID or name.', 'error'); return; }
+  if (!sex) { showAlert('Please select sex.', 'error'); return; }
+  if (isNaN(ageY) || ageY < 5 || ageY > 19) { showAlert('Age (years) must be between 5 and 19.', 'error'); return; }
+  if (isNaN(ageM) || ageM < 0 || ageM > 11) { showAlert('Age (months) must be between 0 and 11.', 'error'); return; }
+  if (isNaN(height) || height < 80 || height > 220) { showAlert('Height must be between 80 and 220 cm.', 'error'); return; }
+  if (isNaN(weight) || weight < 10 || weight > 200) { showAlert('Weight must be between 10 and 200 kg.', 'error'); return; }
+
+  if (editIdx === -1 && participants.length >= 50) {
+    showAlert('Maximum 50 participants reached. Please delete a record to add more.', 'error'); return;
+  }
+
+  const p = { name, sex, ageY, ageM, height, weight, notes, id: Date.now() };
+  const processed = processParticipant(p);
+
+  if (editIdx >= 0) {
+    participants[editIdx] = processed;
+    editIdx = -1;
+    document.getElementById('edit-indicator').style.display = 'none';
+    showAlert('Record updated successfully!', 'success');
+    lastAddedIdx = participants.indexOf(processed);
+  } else {
+    participants.push(processed);
+    lastAddedIdx = participants.length - 1;
+    showAlert('Participant added successfully!', 'success');
+  }
+
+  saveData();
+  clearForm(true);
+  showLastResult(processed);
+  updateCountLabel();
+}
+
+function showAlert(msg, type) {
+  const el = document.getElementById('form-alert');
+  el.textContent = msg;
+  el.className = 'alert alert-' + type;
+  setTimeout(() => { el.className = 'alert'; }, 4000);
+}
+
+function showLastResult(p) {
+  const grid = document.getElementById('last-result-grid');
+  const bmiS = classifyBMI(p.bmiPct);
+  const htS = classifyHeight(p.htPct);
+  grid.innerHTML = `
+    <div class="info-item"><div class="i-label">Name / ID</div><div class="i-val">${p.name}</div></div>
+    <div class="info-item"><div class="i-label">Age</div><div class="i-val">${p.ageY}y ${p.ageM}m</div></div>
+    <div class="info-item"><div class="i-label">BMI</div><div class="i-val">${p.bmi.toFixed(1)} kg/m²</div></div>
+    <div class="info-item"><div class="i-label">BMI Percentile</div><div class="i-val">${formatPct(p.bmiPct)}</div></div>
+    <div class="info-item"><div class="i-label">BMI Status</div><div class="i-val"><span class="badge ${bmiS.cls}">${bmiS.label}</span></div></div>
+    <div class="info-item"><div class="i-label">Height Percentile</div><div class="i-val">${formatPct(p.htPct)}</div></div>
+    <div class="info-item"><div class="i-label">Height Status</div><div class="i-val"><span class="badge ${htS.cls}">${htS.label}</span></div></div>
+  `;
+  document.getElementById('last-result-card').style.display = 'block';
+}
+
+function clearForm(keepAlert) {
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-sex').value = '';
+  document.getElementById('f-age-y').value = '';
+  document.getElementById('f-age-m').value = '0';
+  document.getElementById('f-height').value = '';
+  document.getElementById('f-weight').value = '';
+  document.getElementById('f-notes').value = '';
+  editIdx = -1;
+  document.getElementById('edit-indicator').style.display = 'none';
+  if (!keepAlert) document.getElementById('form-alert').className = 'alert';
+}
+
+function updateCountLabel() {
+  document.getElementById('participant-count-label').textContent = participants.length + ' / 50 participants';
+}
+
+function editParticipant(idx) {
+  const p = participants[idx];
+  document.getElementById('f-name').value = p.name;
+  document.getElementById('f-sex').value = p.sex;
+  document.getElementById('f-age-y').value = p.ageY;
+  document.getElementById('f-age-m').value = p.ageM;
+  document.getElementById('f-height').value = p.height;
+  document.getElementById('f-weight').value = p.weight;
+  document.getElementById('f-notes').value = p.notes || '';
+  editIdx = idx;
+  document.getElementById('edit-indicator').style.display = 'inline';
+  showTab('entry');
+  window.scrollTo(0,0);
+}
+
+function deleteParticipant(idx) {
+  if (!confirm('Delete this participant record?')) return;
+  participants.splice(idx, 1);
+  saveData();
+  renderTable();
+  renderStats();
+  updateCountLabel();
+}
+
+function clearAll() {
+  if (!confirm('Delete ALL participant records? This cannot be undone.')) return;
+  participants = [];
+  saveData();
+  renderTable();
+  renderStats();
+  updateCountLabel();
+  document.getElementById('last-result-card').style.display = 'none';
+}
+
+// ================================================================
+// TABLE RENDER
+// ================================================================
+function renderTable() {
+  const q = (document.getElementById('search-box').value || '').toLowerCase();
+  const tbody = document.getElementById('table-body');
+  const empty = document.getElementById('empty-state');
+
+  const filtered = participants.map((p, i) => ({p, i})).filter(({p}) =>
+    p.name.toLowerCase().includes(q)
+  );
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = participants.length === 0 ? 'block' : 'none';
+    if (participants.length > 0) {
+      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;padding:20px;color:var(--muted)">No results for "${q}"</td></tr>`;
+    }
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(({p, i}) => {
+    const bmiS = classifyBMI(p.bmiPct);
+    const htS = classifyHeight(p.htPct);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.sex === 'M' ? '♂ M' : '♀ F'}</td>
+      <td>${p.ageY}y ${p.ageM}m</td>
+      <td>${p.height.toFixed(1)}</td>
+      <td>${p.weight.toFixed(1)}</td>
+      <td>${p.bmi.toFixed(1)}</td>
+      <td>${formatPct(p.htPct)}</td>
+      <td><span class="badge ${htS.cls}">${htS.label}</span></td>
+      <td>${formatPct(p.bmiPct)}</td>
+      <td><span class="badge ${bmiS.cls}">${bmiS.label}</span></td>
+      <td style="color:var(--muted);font-size:12px">${p.notes || '—'}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="openChartModal(${i})" title="View chart">📈</button>
+        <button class="btn btn-outline btn-sm" onclick="editParticipant(${i})" title="Edit" style="margin-left:4px">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteParticipant(${i})" title="Delete" style="margin-left:4px">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ================================================================
+// STATS
+// ================================================================
+function renderStats() {
+  const grid = document.getElementById('stats-grid');
+  const n = participants.length;
+  const stunted = participants.filter(p => p.htPct !== null && p.htPct < 15).length;
+  const thinness = participants.filter(p => p.bmiPct !== null && p.bmiPct < 15).length;
+  const overweight = participants.filter(p => p.bmiPct !== null && p.bmiPct >= 85).length;
+  const normal = participants.filter(p => p.bmiPct !== null && p.bmiPct >= 15 && p.bmiPct < 85).length;
+  grid.innerHTML = `
+    <div class="stat-box blue"><div class="num">${n}</div><div class="label">Total Participants</div></div>
+    <div class="stat-box green"><div class="num">${normal}</div><div class="label">Normal BMI</div></div>
+    <div class="stat-box orange"><div class="num">${stunted}</div><div class="label">Stunted / Severely Stunted</div></div>
+    <div class="stat-box orange"><div class="num">${thinness}</div><div class="label">Thinness / Severe</div></div>
+    <div class="stat-box red"><div class="num">${overweight}</div><div class="label">Overweight / Obese</div></div>
+  `;
+}
+
+// ================================================================
+// EXPORT CSV
+// ================================================================
+function exportCSV() {
+  if (participants.length === 0) { alert('No data to export.'); return; }
+  const headers = ['No','Name/ID','Sex','Age_Years','Age_Months','Age_Months_Total','Height_cm','Weight_kg','BMI','Height_Percentile','Height_Status','BMI_Percentile','BMI_Status','Notes'];
+  const rows = participants.map((p, i) => {
+    const bmiS = classifyBMI(p.bmiPct);
+    const htS = classifyHeight(p.htPct);
+    return [i+1, p.name, p.sex==='M'?'Male':'Female', p.ageY, p.ageM, p.ageMonths,
+      p.height.toFixed(1), p.weight.toFixed(1), p.bmi.toFixed(2),
+      p.htPct !== null ? p.htPct.toFixed(1) : 'N/A', htS.label,
+      p.bmiPct !== null ? p.bmiPct.toFixed(1) : 'N/A', bmiS.label,
+      '"' + (p.notes||'').replace(/"/g,'""') + '"'
+    ].join(',');
+  });
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url;
+  a.download = 'WHO_Growth_Records_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ================================================================
+// CHART DRAWING (Canvas)
+// ================================================================
+const CHART_PERCENTILES = [3, 15, 50, 85, 97]; // lines to draw
+const PCT_COLORS = {3:'#C0392B', 15:'#E67E22', 50:'#27AE60', 85:'#E67E22', 97:'#C0392B'};
+const PCT_LABELS = {3:'3rd', 15:'15th', 50:'50th', 85:'85th', 97:'97th'};
+
+// Compute BMI value at given percentile using LMS (inverse)
+function bmiAtPct(lms, pct) {
+  const [L,M,S] = lms;
+  // Inverse normal: find z such that Phi(z) = pct/100
+  const z = invNorm(pct / 100);
+  if (L === 0) return M * Math.exp(S * z);
+  return M * Math.pow(1 + L * S * z, 1/L);
+}
+
+function htAtPct(lms, pct) { return bmiAtPct(lms, pct); } // same formula
+
+// Simple inverse normal (Peter Acklam approximation)
+function invNorm(p) {
+  if (p <= 0) return -8; if (p >= 1) return 8;
+  const a = [-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+  const b = [-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
+  const c = [-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+  const d = [7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+  const pLow = 0.02425, pHigh = 1 - pLow;
+  let q, r;
+  if (p < pLow) {
+    q = Math.sqrt(-2*Math.log(p));
+    return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  } else if (p <= pHigh) {
+    q = p - 0.5; r = q*q;
+    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+  } else {
+    q = Math.sqrt(-2*Math.log(1-p));
+    return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+  }
+}
+
+function drawGrowthChart(canvasId, lmsTable, isBMI, sex, participantList, highlightIdx) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const ml = 52, mr = 48, mt = 24, mb = 42;
+  const cW = W - ml - mr, cH = H - mt - mb;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  const bgColor = sex === 'M' ? '#E3F2FD' : '#FCE4EC';
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(ml, mt, cW, cH);
+
+  // Month range: 61 to 228 → age 5.08 to 19.0
+  const minAge = 60, maxAge = 228;
+  const yMin = isBMI ? 12 : 100;
+  const yMax = isBMI ? (sex==='M' ? 31 : 30) : (sex==='M' ? 195 : 182);
+
+  function xPos(ageM) { return ml + (ageM - minAge) / (maxAge - minAge) * cW; }
+  function yPos(val) { return mt + cH - (val - yMin) / (yMax - yMin) * cH; }
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 0.7;
+  for (let y = Math.ceil(yMin); y <= yMax; y += (isBMI ? 2 : 10)) {
+    ctx.beginPath(); ctx.moveTo(ml, yPos(y)); ctx.lineTo(ml+cW, yPos(y)); ctx.stroke();
+  }
+  for (let a = 60; a <= 228; a += 12) {
+    ctx.beginPath(); ctx.moveTo(xPos(a), mt); ctx.lineTo(xPos(a), mt+cH); ctx.stroke();
+  }
+
+  // Percentile curves
+  const months = Object.keys(lmsTable).map(Number).sort((a,b)=>a-b);
+  [3, 15, 50, 85, 97].forEach(pct => {
+    ctx.beginPath();
+    ctx.strokeStyle = PCT_COLORS[pct];
+    ctx.lineWidth = pct === 50 ? 2.5 : 1.6;
+    ctx.setLineDash(pct === 50 ? [] : []);
+    months.forEach((m, i) => {
+      const val = bmiAtPct(lmsTable[m], pct);
+      const x = xPos(m), y = yPos(val);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    // Label at end
+    const lastM = months[months.length - 1];
+    const lastVal = bmiAtPct(lmsTable[lastM], pct);
+    ctx.fillStyle = PCT_COLORS[pct];
+    ctx.font = 'bold 10px Arial';
+    ctx.fillText(PCT_LABELS[pct], ml + cW + 3, yPos(lastVal) + 3);
+  });
+  ctx.setLineDash([]);
+
+  // Plot participant dots
+  participantList.forEach((p, i) => {
+    if (p.sex !== sex) return;
+    const val = isBMI ? p.bmi : p.height;
+    const x = xPos(p.ageMonths), y = yPos(val);
+    if (x < ml || x > ml+cW || y < mt || y > mt+cH) return;
+    const isHL = (i === highlightIdx);
+    ctx.beginPath();
+    ctx.arc(x, y, isHL ? 7 : 5, 0, Math.PI*2);
+    ctx.fillStyle = isHL ? '#FFD700' : (sex==='M' ? '#0D47A1' : '#880E4F');
+    ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (isHL) {
+      ctx.fillStyle = '#1A2A3A';
+      ctx.font = 'bold 11px Arial';
+      ctx.fillText(p.name.substring(0,8), x+9, y+4);
+    }
+  });
+
+  // Axes
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(ml, mt, cW, cH);
+
+  // Y axis labels
+  ctx.fillStyle = '#333'; ctx.font = '10px Arial'; ctx.textAlign = 'right';
+  for (let v = Math.ceil(yMin); v <= yMax; v += (isBMI ? 2 : 10)) {
+    ctx.fillText(v, ml - 4, yPos(v) + 3);
+  }
+
+  // X axis labels (years)
+  ctx.textAlign = 'center';
+  for (let yr = 5; yr <= 19; yr++) {
+    const m = yr * 12;
+    if (m >= minAge && m <= maxAge) {
+      ctx.fillText(yr, xPos(m), mt + cH + 14);
+    }
+  }
+
+  // Axis titles
+  ctx.save();
+  ctx.translate(14, mt + cH/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textAlign = 'center';
+  ctx.font = '11px Arial';
+  ctx.fillText(isBMI ? 'BMI (kg/m²)' : 'Height (cm)', 0, 0);
+  ctx.restore();
+  ctx.textAlign = 'center';
+  ctx.font = '11px Arial';
+  ctx.fillText('Age (years)', ml + cW/2, H - 6);
+
+  // Chart title
+  ctx.font = 'bold 12px Arial';
+  ctx.fillStyle = '#1A2A3A';
+  ctx.fillText((isBMI ? 'BMI' : 'Height') + '-for-Age · ' + (sex==='M'?'Boys':'Girls'), ml + cW/2, mt - 8);
+}
+
+// ================================================================
+// MODAL
+// ================================================================
+let currentModalIdx = -1;
+
+function openChartModal(idx) {
+  currentModalIdx = idx;
+  const p = participants[idx];
+  const bmiS = classifyBMI(p.bmiPct);
+  const htS = classifyHeight(p.htPct);
+
+  document.getElementById('modal-title').textContent = `Growth Chart — ${p.name}`;
+  const sexLabel = p.sex === 'M' ? 'Male' : 'Female';
+  const color = p.sex === 'M' ? '#0077C8' : '#C2185B';
+
+  document.getElementById('modal-info-grid').innerHTML = `
+    <div class="info-item"><div class="i-label">Name / ID</div><div class="i-val">${p.name}</div></div>
+    <div class="info-item"><div class="i-label">Sex</div><div class="i-val" style="color:${color}">${sexLabel}</div></div>
+    <div class="info-item"><div class="i-label">Age</div><div class="i-val">${p.ageY}y ${p.ageM}m (${p.ageMonths} mo)</div></div>
+    <div class="info-item"><div class="i-label">Height</div><div class="i-val">${p.height.toFixed(1)} cm</div></div>
+    <div class="info-item"><div class="i-label">Weight</div><div class="i-val">${p.weight.toFixed(1)} kg</div></div>
+    <div class="info-item"><div class="i-label">BMI</div><div class="i-val">${p.bmi.toFixed(1)} kg/m²</div></div>
+    <div class="info-item"><div class="i-label">BMI Percentile</div><div class="i-val">${formatPct(p.bmiPct)}</div></div>
+    <div class="info-item"><div class="i-label">BMI Status</div><div class="i-val"><span class="badge ${bmiS.cls}">${bmiS.label}</span></div></div>
+    <div class="info-item"><div class="i-label">Ht Percentile</div><div class="i-val">${formatPct(p.htPct)}</div></div>
+    <div class="info-item"><div class="i-label">Ht Status</div><div class="i-val"><span class="badge ${htS.cls}">${htS.label}</span></div></div>
+  `;
+
+  const bmiLms = p.sex === 'M' ? BMI_BOYS_LMS : BMI_GIRLS_LMS;
+  const htLms = p.sex === 'M' ? HT_BOYS_LMS : HT_GIRLS_LMS;
+
+  const bmiTitle = p.sex === 'M' ? '#1565C0' : '#880E4F';
+  document.getElementById('modal-bmi-title').style.background = bmiTitle;
+  document.getElementById('modal-ht-title').style.background = bmiTitle;
+
+  document.getElementById('chart-modal').classList.add('open');
+
+  // Draw after modal opens (needs dimensions)
+  setTimeout(() => {
+    drawGrowthChart('modal-bmi-canvas', bmiLms, true, p.sex, participants, idx);
+    drawGrowthChart('modal-ht-canvas', htLms, false, p.sex, participants, idx);
+  }, 50);
+}
+
+function closeModal() {
+  document.getElementById('chart-modal').classList.remove('open');
+}
+
+document.getElementById('chart-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ================================================================
+// GROUP CHARTS TAB
+// ================================================================
+function renderGroupCharts() {
+  drawGrowthChart('gc-bmi-boys', BMI_BOYS_LMS, true, 'M', participants, -1);
+  drawGrowthChart('gc-bmi-girls', BMI_GIRLS_LMS, true, 'F', participants, -1);
+  drawGrowthChart('gc-ht-boys', HT_BOYS_LMS, false, 'M', participants, -1);
+  drawGrowthChart('gc-ht-girls', HT_GIRLS_LMS, false, 'F', participants, -1);
+}
+
+// ================================================================
+// TAB SWITCHING
+// ================================================================
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  const map = {entry:0, records:1, charts:2, guide:3};
+  if (map[name] !== undefined) btns[map[name]].classList.add('active');
+  if (name === 'records') { renderTable(); renderStats(); }
+  if (name === 'charts') { setTimeout(renderGroupCharts, 50); }
+}
+
+// ================================================================
+// INIT
+// ================================================================
+updateCountLabel();
+renderStats();
+</script>
+</body>
+</html>
